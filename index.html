@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scuola Sci Speciale · App</title>
+<style>
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
+       background:#070F26;color:#fff;font-family:-apple-system,system-ui,Segoe UI,Roboto,sans-serif;text-align:center}
+  .c{padding:32px 24px;max-width:380px}
+  h1{font-size:22px;margin:0 0 10px}
+  p{color:#ffffffb3;line-height:1.45;margin:0 0 22px}
+  a{display:block;margin:10px 0;padding:15px;border-radius:16px;background:#4F72E3;color:#fff;
+    text-decoration:none;font-weight:700}
+  a.g{background:#ffffff14}
+</style>
+</head>
+<body>
+<div class="c">
+  <h1>Scuola Sci Speciale</h1>
+  <p id="m">Scarica l'app. Poi, dopo l'accesso, tocca <b>“Inquadra il QR”</b> e inquadra di nuovo lo stesso QR: entri subito nella scuola.</p>
+  <a id="ios" href="#">App Store (iPhone)</a>
+  <a id="and" class="g" href="https://play.google.com/store/apps/details?id=com.ale.scuolascispeciale">Google Play (Android)</a>
+</div>
+<script>
+  // Apple ID numerico dell'app (App Store Connect → Informazioni sull'app → Apple ID)
+  var APPLE_ID = '1463685022';
+  var ios = APPLE_ID ? 'https://apps.apple.com/app/id' + APPLE_ID
+                     : 'https://apps.apple.com/search?term=Scuola%20Sci%20Speciale';
+  var and = 'https://play.google.com/store/apps/details?id=com.ale.scuolascispeciale';
+  document.getElementById('ios').href = ios;
+  var ua = navigator.userAgent || '';
+  var qr = location.search.indexOf('e=') >= 0;
+  if (!qr) document.getElementById('m').textContent = "Scarica l'app della scuola sci.";
+  if (/iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && 'ontouchend' in document)) location.replace(ios);
+  else if (/Android/i.test(ua)) location.replace(and);
+</script>
+</body>
+</html>
