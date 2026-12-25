@@ -14,6 +14,9 @@ html{scroll-behavior:auto}
 body{background:var(--notte);color:#fff;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,Segoe UI,Roboto,sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
 #neve{position:fixed;inset:0;pointer-events:none;z-index:1}
 #pista{position:absolute;left:0;top:0;width:100%;pointer-events:none;z-index:2}
+#neve{width:100%;height:100%}
+#sciabox{position:absolute;left:0;top:0;width:100%;overflow:hidden;pointer-events:none;z-index:2;will-change:transform}
+#sciain{position:absolute;left:0;top:0;will-change:transform}
 .sfondo{position:fixed;inset:0;z-index:0;background:
   radial-gradient(1200px 700px at 50% -10%,#1d3478 0%,transparent 60%),
   radial-gradient(900px 600px at 100% 100%,#14245a 0%,transparent 60%),var(--notte)}
@@ -27,7 +30,13 @@ main{position:relative;z-index:3}
 .hud button{border:0;background:#fff;color:var(--logo);font-weight:900;border-radius:999px;padding:8px 14px;font-size:13px;cursor:pointer}
 
 /* sciatore */
-#sciatore{position:absolute;left:0;top:0;width:58px;height:58px;z-index:6;pointer-events:none;will-change:transform;filter:drop-shadow(0 0 14px rgba(143,211,255,.8))}
+/* la corsia va dal cancelletto all'arrivo; lo sciatore è "sticky": in verticale lo tiene fermo il browser, senza tremolii */
+#corsia{position:absolute;left:0;width:100%;pointer-events:none;z-index:2}
+body.partito #corsia{z-index:6}
+#sciatore{position:sticky;width:58px;height:58px;border-radius:50%;box-shadow:0 0 22px 3px rgba(143,211,255,.6);will-change:transform}
+#sciatore svg{width:100%;height:100%;display:block;overflow:visible}
+#sciatore svg{position:relative}
+.fuori *{animation-play-state:paused!important}
 
 /* sezioni */
 section{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:110px 22px 90px;position:relative}
@@ -162,8 +171,31 @@ body.partito #asta{transform:rotate(-75deg)}
   .card{width:min(320px,88vw)}
   .porta{transform:scale(.75)}
 }
-@media (min-width:821px) and (max-width:1300px){section{padding-left:110px;padding-right:110px}}
-body.mob #sciatore{width:40px;height:40px;z-index:2}
+@media (min-width:821px) and (max-width:1300px){section{padding-left:calc(110px + env(safe-area-inset-left));padding-right:calc(110px + env(safe-area-inset-right))}}
+/* telefono di traverso e tablet */
+@media (min-width:821px) and (max-width:1080px){
+  section{padding-left:calc(96px + env(safe-area-inset-left));padding-right:calc(96px + env(safe-area-inset-right))}
+  .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:26px}
+  .wrap.inv{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+  .testo h2{font-size:30px}.testo p{font-size:15px}
+  .vis{gap:12px;min-height:0}
+  .vis .tel{width:160px}.vis .tel.piccolo{width:128px}
+  .vis .card{min-width:0;max-width:100%;padding:14px}
+  .vis>.stack{min-width:0;flex:1}.vis>.stack .card{width:100%}
+  .conf{width:100%}
+  .barre{gap:5px}.barre div{padding:6px 2px}
+}
+#bordi{position:fixed;visibility:hidden;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+body.mob #sciatore{width:42px;height:42px}
+/* telefono: corsia libera di lato, così lo sciatore si vede sempre e non copre i testi */
+body.mob section[data-colore]{padding-top:130px;padding-bottom:110px}
+body.mob section[data-colore=rossa]{padding-left:18px;padding-right:62px}
+body.mob section[data-colore=blu]{padding-left:62px;padding-right:18px}
+body.mob .vis{gap:10px}
+body.mob .vis .tel{width:min(170px,40vw)}
+body.mob .vis .tel.piccolo{width:min(140px,33vw)}
+body.mob .card,body.mob .conf{max-width:100%}
+body.mob .porta{transform:scale(.68)}
 body.mob .porta{z-index:2}
 @media (prefers-reduced-motion:reduce){.anim{transition:none;opacity:1;transform:none}}
 </style>
@@ -172,22 +204,25 @@ body.mob .porta{z-index:2}
 <div class="sfondo"></div>
 <canvas id="neve"></canvas>
 <svg id="pista" aria-hidden="true">
-  <defs>
-    <linearGradient id="gp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FD3FF"/><stop offset="1" stop-color="#4F72E3"/></linearGradient>
-    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-  </defs>
   <path id="base" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="46" stroke-linecap="round"/>
   <path id="trac" fill="none" stroke="rgba(157,182,245,.18)" stroke-width="2" stroke-dasharray="6 10"/>
-  <path id="scia" fill="none" stroke="url(#gp)" stroke-width="5" stroke-linecap="round" filter="url(#glow)"/>
 </svg>
-<svg id="sciatore" viewBox="0 0 64 64" aria-hidden="true">
+<div id="sciabox" aria-hidden="true"><svg id="sciain">
+  <defs><linearGradient id="gp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FD3FF"/><stop offset="1" stop-color="#4F72E3"/></linearGradient></defs>
+  <g fill="none" stroke="url(#gp)" stroke-linecap="round">
+    <path class="sc" stroke-width="30" opacity="0.022"/><path class="sc" stroke-width="27" opacity="0.026"/><path class="sc" stroke-width="24" opacity="0.03"/><path class="sc" stroke-width="21" opacity="0.036"/><path class="sc" stroke-width="18" opacity="0.045"/><path class="sc" stroke-width="15" opacity="0.055"/><path class="sc" stroke-width="12" opacity="0.075"/><path class="sc" stroke-width="9.5" opacity="0.12"/><path class="sc" stroke-width="7.5" opacity="0.2"/><path class="sc" stroke-width="5" opacity="1"/>
+  </g>
+</svg></div>
+<div id="bordi"></div>
+<div id="corsia" aria-hidden="true"><div id="sciatore">
+<svg viewBox="0 0 64 64">
   <circle cx="32" cy="32" r="30" fill="#fff"/>
   <g fill="#2646B0">
     <circle cx="40" cy="15" r="5"/>
     <path d="M24 22l13 2 7 9-4 3-5-6-4 6 7 8-4 3-10-11 4-8-5 1-3 6-4-2 4-9z"/>
     <path d="M10 46l42 12 1-3-42-12z" opacity=".9"/>
   </g>
-</svg>
+</svg></div></div>
 
 <div class="hud" id="hud"><span class="t" id="crono">00:00.00</span><span class="p" id="porte">START</span><button id="play">▶ Discesa</button></div>
 
@@ -414,78 +449,88 @@ body.mob .porta{z-index:2}
 <script>
 (() => {
   const secs=[...document.querySelectorAll('section[data-porta]')];
-  const svg=document.getElementById('pista'), base=document.getElementById('base'), trac=document.getElementById('trac'), scia=document.getElementById('scia');
+  const svg=document.getElementById('pista'), base=document.getElementById('base'), trac=document.getElementById('trac'), sciain=document.getElementById('sciain'), sciabox=document.getElementById('sciabox'), corsia=document.getElementById('corsia');
   const sci=document.getElementById('sciatore'), crono=document.getElementById('crono'), porteEl=document.getElementById('porte');
   const TOT=7;
   let t0=null, finito=false, tFin=0; // cronometro vero: parte quando lasci il cancelletto
-  let porte=[], L=1, pts=[];
+  let porte=[], pts=[], H=1, Y0=0, Y1=1, guida=300, R=38;
+  const PASSO=2; let tabX=new Float32Array(1); // x della pista ogni 2 px di discesa
 
   // ── costruisce la pista che passa per le porte ──
   function costruisci(){
     document.querySelectorAll('.porta').forEach(p=>p.remove());
-    const W=document.documentElement.clientWidth, H=document.documentElement.scrollHeight;
-    svg.setAttribute('width',W); svg.setAttribute('height',H); svg.style.height=H+'px';
-    svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
-    const mob=W<821, m=mob?24:(W>1300?Math.max(60,(W-1080)/2-50):48);
-    document.body.classList.toggle('mob',mob);
+    const W=document.documentElement.clientWidth; document.body.classList.toggle('mob',W<821);
+    H=document.querySelector('main').offsetHeight;
+    [svg,sciain].forEach(s=>{s.setAttribute('width',W); s.setAttribute('height',H); s.style.height=H+'px'; s.setAttribute('viewBox',`0 0 ${W} ${H}`);}); sciabox.style.height=H+'px';
+    const mob=W<821, m=mob?31:(W>1300?Math.max(60,(W-1080)/2-50):52);
+    // telefono di traverso: resta fuori dalla tacca
+    const cs=getComputedStyle(document.getElementById('bordi')), sL=parseFloat(cs.paddingLeft)||0, sR=parseFloat(cs.paddingRight)||0;
     const cg=document.getElementById('cancello');
     // lo sciatore aspetta dietro l'asta, dentro l'arco
     pts=[{x:W/2,y:secs[0].offsetTop+cg.offsetTop+cg.offsetHeight*(140/230)}];
     porte=[];
     secs.slice(1,-1).forEach((s,i)=>{
-      const sx=i%2===0? W-m : m;
-      const y=s.offsetTop+ (mob?70:s.offsetHeight*0.16);
-      pts.push({x:sx,y});
-      // scende lungo il bordo e cambia lato solo tra una sezione e l'altra
-      pts.push({x:sx,y:s.offsetTop+s.offsetHeight-(mob?40:70)});
+      const sx=i%2===0? W-m-sR : m+sL, w=s.querySelector('.wrap');
+      const y=s.offsetTop+ (mob?100:Math.min(s.offsetHeight*0.16,w.offsetTop+20));
+      // si allarga verso la porta, ondeggia lungo il bordo e poi gira largo verso l'altro lato
+      const fuori=i%2===0?1:-1, onda=mob?7:Math.min(26,m-40), a=y+(mob?70:90),
+            z=s.offsetTop+w.offsetTop+w.offsetHeight-(mob?70:60);
+      pts.push({x:sx+fuori*onda,y:a});
+      const n=Math.max(1,Math.round((z-a)/(mob?230:260)))|1;
+      for(let k=1;k<=n;k++) pts.push({x:sx+(k%2?-1:1)*fuori*onda*(k===n?-1:1),y:a+(z-a)*k/n});
       const g=document.createElement('div');
       g.className='porta '+(s.dataset.colore||'blu');
       g.innerHTML='<div class="pal l"></div><div class="pal r"></div><div class="ban">'+(i+1)+'</div><div class="ok">✓</div>';
-      g.style.left=(sx-37)+'px'; g.style.top=(y-80)+'px';
+      g.dataset.l=1; g.style.left=(sx-37)+'px'; g.style.top=(y-80)+'px';
       document.querySelector('main').appendChild(g);
       porte.push({el:g,y});
     });
     const fin=secs[secs.length-1], arco=fin.querySelector('.arco');
-    pts.push({x:W/2,y:fin.offsetTop+arco.offsetTop+arco.offsetHeight+40});
-    // curva morbida (Catmull-Rom → Bézier)
+    pts.push({x:W/2,y:fin.offsetTop+arco.offsetTop+arco.offsetHeight+(mob?34:44)});
+    const tens=(a,b)=>Math.abs(b.x-a.x)>120?0.62:0.42;
+    // curva morbida con tangenti verticali: non esce mai dal bordo dello schermo
     let d=`M${pts[0].x},${pts[0].y}`;
-    for(let i=0;i<pts.length-1;i++){
-      const p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2;
-      const c1x=p1.x+(p2.x-p0.x)/6,c1y=p1.y+(p2.y-p0.y)/6,c2x=p2.x-(p3.x-p1.x)/6,c2y=p2.y-(p3.y-p1.y)/6;
-      d+=` C${c1x},${c1y} ${c2x},${c2y} ${p2.x},${p2.y}`;
-    }
-    [base,trac,scia].forEach(p=>p.setAttribute('d',d));
-    L=scia.getTotalLength();
-    scia.style.strokeDasharray=L; scia.style.strokeDashoffset=L;
-    // tabella y → lunghezza (y cresce lungo la pista)
-    tab=[]; for(let l=0;l<=L;l+=8){tab.push([l,scia.getPointAtLength(l).y]);}
-    aggiorna();
+    for(let i=0;i<pts.length-1;i++){ const a=pts[i],b=pts[i+1],k=(b.y-a.y)*tens(a,b); d+=` C${a.x},${a.y+k} ${b.x},${b.y-k} ${b.x},${b.y}`; }
+    [base,trac,...sciain.querySelectorAll('.sc')].forEach(p=>p.setAttribute('d',d));
+    Y0=pts[0].y; Y1=pts[pts.length-1].y;
+    // tabella y → x calcolata una volta sola: durante lo scorrimento si legge e basta
+    tabX=new Float32Array(Math.ceil((Y1-Y0)/PASSO)+2); let n=0;
+    for(let i=0;i<pts.length-1;i++){ const a=pts[i],b=pts[i+1],h=b.y-a.y,c=tens(a,b); let u=0;
+      for(;n<tabX.length && Y0+n*PASSO<=b.y;n++){ const v=(Y0+n*PASSO-a.y)/h;
+        const fy=q=>3*(1-q)*(1-q)*q*c+3*(1-q)*q*q*(1-c)+q*q*q;
+        while(u<1 && fy(u)<v) u+=0.002;
+        tabX[n]=a.x+(b.x-a.x)*(3*u*u-2*u*u*u); } }
+    tabX.fill(pts[pts.length-1].x,n);
+    porte.forEach(g=>{ const x=xPer(g.y-20), l=mob?30:42; g.el.style.left=(Math.max(l,Math.min(W-l,x))-37)+'px'; });
+    R=mob?21:29; guida=Math.round(innerHeight*0.46);
+    corsia.style.top=(Y0-R)+'px'; corsia.style.height=(Y1-Y0+2*R)+'px'; sci.style.top=(guida-R)+'px';
+    ultimoPass=-1; aggiorna();
   }
-  let tab=[];
-  function lunghezzaPerY(y){
-    if(!tab.length) return 0;
-    if(y<=tab[0][1]) return 0;
-    let lo=0,hi=tab.length-1;
-    while(hi-lo>1){const mid=(lo+hi)>>1; if(tab[mid][1]<y) lo=mid; else hi=mid;}
-    if(tab[hi][1]<y) return L;
-    const [l0,y0]=tab[lo],[l1,y1]=tab[hi]; return l0+(l1-l0)*((y-y0)/Math.max(1,y1-y0));
-  }
+  const xPer=y=>{ const f=Math.max(0,Math.min(tabX.length-1.001,(y-Y0)/PASSO)), i=f|0; return tabX[i]+(tabX[i+1]-tabX[i])*(f-i); };
 
+  // ── un fotogramma: solo spostamenti, niente ridisegni ──
+  let ultimoPass=-1, ultimoTesto='', piega=0, xV=0, yV=0;
   function aggiorna(){
-    const y=scrollY+innerHeight*0.46;
-    const l=Math.min(L,Math.max(0,lunghezzaPerY(y)));
-    const p=scia.getPointAtLength(l), q=scia.getPointAtLength(Math.min(L,l+4));
-    const ang=Math.atan2(q.y-p.y,q.x-p.x)*180/Math.PI-90;
-    const r=document.body.classList.contains('mob')?20:29;
-    sci.style.transform=`translate(${p.x-r}px,${p.y-r}px) rotate(${Math.max(-50,Math.min(50,-ang*0.8))}deg)`;
-    scia.style.strokeDashoffset=L-l;
-    let pass=0; porte.forEach(g=>{const ok=p.y>=g.y-10; g.el.classList.toggle('passata',ok); if(ok) pass++;});
-    const fr=l/L;
-    if(fr<0.003){ azzera(); }
+    const sy=Math.max(0,scrollY), y=Math.max(Y0,Math.min(Y1,sy+guida)), x=xPer(y);
+    xV=x; yV=y-sy;
+    const mira=Math.max(-46,Math.min(46,Math.atan((xPer(y+14)-xPer(y-14))/28)*57.3*0.72));
+    piega+=(mira-piega)*0.28; // l'inclinazione è ammorbidita, la posizione segue il dito
+    sci.style.transform=`translate3d(${(x-R).toFixed(2)}px,0,0) rotate(${(-piega).toFixed(2)}deg)`;
+    sciabox.style.transform=`translate3d(0,${(y-H).toFixed(2)}px,0)`; sciain.style.transform=`translate3d(0,${(H-y).toFixed(2)}px,0)`;
+    let pass=0; for(const g of porte) if(y>=g.y-10) pass++;
+    if(pass!==ultimoPass){ ultimoPass=pass; porte.forEach((g,i)=>g.el.classList.toggle('passata',i<pass)); }
+    const via=y>Y0+6, arr=y>=Y1-2;
+    if(!via){ if(t0!==null||finito) azzera(); }
     else if(t0===null && !finito){ t0=performance.now(); document.body.classList.add('partito'); requestAnimationFrame(tick); }
-    if(fr>0.995 && t0!==null && !finito){ finito=true; tFin=(performance.now()-t0)/1000; crono.textContent=fmt(tFin); document.getElementById('finale').textContent=fmt(tFin); }
-    porteEl.textContent = fr<0.003? 'START' : fr>0.995 ? 'ARRIVO 🏁' : `PORTA ${pass}/${TOT}`;
+    if(arr && t0!==null && !finito){ finito=true; tFin=(performance.now()-t0)/1000; crono.textContent=fmt(tFin); document.getElementById('finale').textContent=fmt(tFin); }
+    const te=!via? 'START' : arr? 'ARRIVO 🏁' : `PORTA ${pass}/${TOT}`;
+    if(te!==ultimoTesto) porteEl.textContent=ultimoTesto=te;
+    return Math.abs(mira-piega)>0.2;
   }
+  // gira solo mentre si scorre e finché lo sciatore non si è raddrizzato
+  let attivo=false, finoA=0;
+  function giro(now){ const muove=aggiorna(); if(now<finoA||muove) requestAnimationFrame(giro); else attivo=false; }
+  function sveglia(){ finoA=performance.now()+180; if(!attivo){ attivo=true; requestAnimationFrame(giro); } }
   const fmt=s=>{const m=Math.floor(s/60),r=s-m*60;return String(m).padStart(2,'0')+':'+r.toFixed(2).padStart(5,'0');};
   function azzera(){ t0=null; finito=false; document.body.classList.remove('partito'); crono.textContent='00:00.00'; document.getElementById('finale').textContent='00:00.00'; }
   function tick(){ if(t0===null||finito) return; crono.textContent=fmt((performance.now()-t0)/1000); requestAnimationFrame(tick); }
@@ -493,26 +538,39 @@ body.mob .porta{z-index:2}
   // ── comparsa sezioni ──
   const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){e.target.classList.add('vista'); avviaWidget(e.target);} }),{threshold:.28});
   secs.forEach(s=>io.observe(s));
+  const vis=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('fuori',!e.isIntersecting)));
+  secs.forEach(s=>vis.observe(s));
   function avviaWidget(s){
     s.querySelectorAll('.clas .bar i').forEach((b,i)=>setTimeout(()=>b.style.width=b.style.getPropertyValue('--w'),200+i*150));
     const st=[...s.querySelectorAll('.stelle i')]; st.forEach((x,i)=>{ if(i<7) setTimeout(()=>x.classList.add('on'),400+i*180); });
   }
 
   // ── confronto: trascina o si muove da solo ──
-  const conf=document.getElementById('conf'); let tocco=false, fase=0;
+  const conf=document.getElementById('conf'); const secConf=conf.closest('section'); let tocco=false;
   const setX=x=>conf.style.setProperty('--x',Math.max(4,Math.min(96,x))+'%');
   const da=e=>{const r=conf.getBoundingClientRect(); const cx=(e.touches?e.touches[0].clientX:e.clientX); setX((cx-r.left)/r.width*100);};
   conf.addEventListener('pointerdown',e=>{tocco=true;da(e);conf.setPointerCapture(e.pointerId);});
   conf.addEventListener('pointermove',e=>{if(tocco||e.pointerType==='mouse'&&e.buttons) da(e);});
   conf.addEventListener('pointerup',()=>{setTimeout(()=>tocco=false,2500)});
-  function onda(ts){ if(!tocco && conf.closest('section').classList.contains('vista')){ setX(50+32*Math.sin(ts/1400)); } requestAnimationFrame(onda); }
+  function onda(ts){ if(!tocco && !secConf.classList.contains('fuori')){ setX(50+32*Math.sin(ts/1400)); } requestAnimationFrame(onda); }
   requestAnimationFrame(onda);
 
   // ── neve leggera ──
   const cv=document.getElementById('neve'), cx=cv.getContext('2d'); let fl=[];
-  function dim(){cv.width=innerWidth*devicePixelRatio; cv.height=innerHeight*devicePixelRatio; fl=Array.from({length:innerWidth<820?40:70},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:(Math.random()*1.8+.6)*devicePixelRatio,v:(Math.random()*.6+.3)*devicePixelRatio,o:Math.random()*Math.PI*2}));}
-  function neve(){ if(!document.hidden){ cx.clearRect(0,0,cv.width,cv.height); cx.fillStyle='rgba(255,255,255,.75)';
-    for(const f of fl){ f.y+=f.v; f.o+=.01; f.x+=Math.sin(f.o)*.3; if(f.y>cv.height){f.y=-5;f.x=Math.random()*cv.width;} cx.beginPath(); cx.arc(f.x,f.y,f.r,0,7); cx.fill(); } }
+  let dpr=1, spr=[], syP=0;
+  function dim(){ dpr=Math.min(2,devicePixelRatio||1); cv.width=innerWidth*dpr; cv.height=innerHeight*dpr;
+    fl=Array.from({length:innerWidth<820?26:60},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*2.2+1,v:Math.random()*.7+.35,o:Math.random()*Math.PI*2})); }
+  let nP=performance.now();
+  function neve(now){ const k=Math.min(3,((now||nP)-nP)/16.7); nP=now||nP;
+    if(!document.hidden){ const w=cv.width/dpr,h=cv.height/dpr; cx.setTransform(dpr,0,0,dpr,0,0); cx.clearRect(0,0,w,h); cx.fillStyle='rgba(255,255,255,.75)';
+      for(const f of fl){ f.y+=f.v*k; f.o+=.01*k; f.x+=Math.sin(f.o)*.3*k; if(f.y>h){f.y=-5;f.x=Math.random()*w;} cx.beginPath(); cx.arc(f.x,f.y,f.r,0,7); cx.fill(); }
+      // spruzzi di neve dagli sci: più forti in curva e quando vai veloce
+      const ds=scrollY-syP; syP=scrollY;
+      if(ds>0.5 && t0!==null && !finito && spr.length<70){ const q=Math.min(4,Math.round(ds/14+Math.abs(piega)/16));
+        for(let i=0;i<q;i++) spr.push({x:xV+(Math.random()-.5)*R,y:yV+R*.75,vx:-Math.sign(piega||Math.random()-.5)*(Math.random()*2+.4),vy:-Math.random()*1.4,r:Math.random()*2+.8,a:1}); }
+      spr=spr.filter(p=>p.a>0.04); cx.fillStyle='#dff1ff';
+      for(const p of spr){ p.x+=p.vx*k; p.y+=p.vy*k-ds; p.a*=Math.pow(.93,k); cx.globalAlpha=p.a; cx.beginPath(); cx.arc(p.x,p.y,p.r,0,7); cx.fill(); }
+      cx.globalAlpha=1; }
     requestAnimationFrame(neve); }
 
   // ── discesa automatica ──
@@ -520,13 +578,13 @@ body.mob .porta{z-index:2}
   function discesa(){
     if(auto){cancelAnimationFrame(auto);auto=null;document.getElementById('play').textContent='▶ Discesa';return;}
     document.getElementById('play').textContent='❚❚ Pausa';
-    const fine=document.documentElement.scrollHeight-innerHeight; let prev=performance.now();
-    const passo=now=>{const dt=now-prev; prev=now;
+    const fine=document.documentElement.scrollHeight-innerHeight; let prev=performance.now(), vel=0, pos=scrollY>=fine-1?0:scrollY;
+    const passo=now=>{const dt=Math.min(50,Math.max(0,now-prev)); prev=now;
       // rallenta vicino alle porte per far leggere
       const y=scrollY+innerHeight*.46; const vic=porte.some(g=>Math.abs(g.y+innerHeight*.25-y)<innerHeight*.3);
-      const v=(vic?0.16:0.5)*dt;
+      vel+=((vic?0.16:0.5)-vel)*Math.min(1,dt/260); pos+=vel*dt;
       if(scrollY>=fine-1){auto=null;document.getElementById('play').textContent='↺ Di nuovo';return;}
-      scrollTo(0,scrollY+v); auto=requestAnimationFrame(passo);};
+      scrollTo(0,pos); auto=requestAnimationFrame(passo);};
     if(scrollY>=fine-1) scrollTo(0,0);
     auto=requestAnimationFrame(passo);
   }
@@ -538,7 +596,7 @@ body.mob .porta{z-index:2}
   // ── carosello in fondo: scorre da solo, si trascina col dito ──
   const gi=document.getElementById('giostra'), fila=document.getElementById('fila');
   fila.innerHTML+=fila.innerHTML; // doppio giro per il ciclo continuo
-  let fermo=0, trasc=null, prevG=performance.now();
+  const secFin=gi.closest('section'); let gx=0, fermo=0, trasc=null, prevG=performance.now();
   const pausa=()=>fermo=performance.now()+2500;
   gi.addEventListener('pointerdown',e=>{pausa(); if(e.pointerType==='mouse') trasc={x:e.clientX,s:gi.scrollLeft};});
   addEventListener('pointercancel',()=>trasc=null);
@@ -546,18 +604,22 @@ body.mob .porta{z-index:2}
   addEventListener('pointerup',()=>trasc=null);
   gi.addEventListener('wheel',pausa,{passive:true}); gi.addEventListener('touchstart',pausa,{passive:true});
   function gira(now){ const dt=now-prevG; prevG=now;
-    const r=gi.getBoundingClientRect();
-    if(r.top<innerHeight && r.bottom>0 && now>fermo && !document.hidden){ gi.scrollLeft+=dt*0.045; }
-    const meta=fila.scrollWidth/2; if(gi.scrollLeft>=meta) gi.scrollLeft-=meta; if(gi.scrollLeft<=0 && now<fermo) gi.scrollLeft+=meta;
+    if(secFin.classList.contains('fuori')||document.hidden){ requestAnimationFrame(gira); return; }
+    if(now>fermo){ gx=Math.abs(gi.scrollLeft-gx)>2?gi.scrollLeft:gx; gx+=dt*0.045; gi.scrollLeft=gx; } else gx=gi.scrollLeft;
+    const meta=fila.scrollWidth/2; if(gi.scrollLeft>=meta){ gi.scrollLeft-=meta; gx=gi.scrollLeft; } if(gi.scrollLeft<=0 && now<fermo) gi.scrollLeft+=meta;
     requestAnimationFrame(gira); }
   requestAnimationFrame(gira);
   addEventListener('wheel',()=>{if(auto) discesa();},{passive:true});
   addEventListener('touchstart',e=>{if(auto && !e.target.closest('.hud')) discesa();},{passive:true});
 
-  addEventListener('scroll',()=>requestAnimationFrame(aggiorna),{passive:true});
-  let rt; addEventListener('resize',()=>{clearTimeout(rt); rt=setTimeout(()=>{costruisci();dim();},150);});
-  addEventListener('load',()=>{costruisci();dim();neve();});
-  if(document.readyState==='complete'){costruisci();dim();neve();}
+  addEventListener('scroll',sveglia,{passive:true});
+  // la barra degli indirizzi del telefono cambia solo l'altezza: la pista si rifà soltanto se cambia davvero l'impaginazione
+  let rt, lW=0, lH=0;
+  function rifai(){ const m=document.querySelector('main'); if(m.offsetWidth===lW && Math.abs(m.offsetHeight-lH)<2) return; const w=lW!==m.offsetWidth;
+    costruisci(); lW=m.offsetWidth; lH=m.offsetHeight; if(w) dim(); }
+  new ResizeObserver(()=>{clearTimeout(rt); rt=setTimeout(rifai,120);}).observe(document.querySelector('main'));
+  addEventListener('resize',()=>{ if(innerWidth>820){clearTimeout(rt); rt=setTimeout(()=>{lW=0;rifai();},150);} });
+  addEventListener('load',()=>{rifai();neve();});
 })();
 </script>
 </body>
